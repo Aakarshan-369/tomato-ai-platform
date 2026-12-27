@@ -1,0 +1,32 @@
+{
+  "name": "tomato-ai-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "gateway": "node services/gateway/server.ts",
+    "control-plane": "node services/control-plane/server.ts",
+    "worker": "node services/worker/main.ts",
+    "agent": "node services/agent/server.ts",
+    "mock": "node services/mock-provider/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.unit.test.ts",
+    "test:e2e": "node --test --test-concurrency=1 tests/*.e2e.test.ts",
+    "smoke": "node scripts/smoke.ts",
+    "load": "node scripts/load.ts"
+  },
+  "dependencies": {
+    "ajv": "^8.21.0",
+    "fastify": "^5.12.10",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  }
+}
