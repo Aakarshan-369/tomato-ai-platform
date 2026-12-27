@@ -97,9 +97,9 @@ export async function execute(plan: Plan, req: ChatRequest, stream: boolean, opt
         if (e.kind === "bad_request") { breaker.release(); lastBadRequest = e; break; }     // retrying the same request won't help; another provider may accept it
         sawOther = true;
         if (e.kind === "rate_limited") { breaker.release(); pausedUntil.set(m.id, Date.now() + e.retryAfterMs); retryAfterMs = Math.max(retryAfterMs, e.retryAfterMs); break; }  // not unhealthy, just full
-        breaker.failure();
-        if (e.kind === "auth" || attempt === RETRIES || breaker.state === "open") break;
-        await sleep(100 * 2 ** attempt + Math.random() * 100);                               // backoff with jitter, so retries don't arrive in step
+        breaker.failure(e.kind === "timeout" ? 3 : 1);
+        if (e.kind === "auth" || e.kind === "timeout" || attempt === RETRIES || breaker.state === "open") break;
+        await sleep(100 * 2 ** attempt + Math.random() * 100);                               // backoff with jitter, so retries don't arrive in step. A timeout is not retried: the user has already waited long enough.
       }
     }
     if (performance.now() - start > DEADLINE_MS) break;

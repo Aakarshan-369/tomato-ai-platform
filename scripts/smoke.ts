@@ -7,7 +7,7 @@ const json = async (p: string, b?: object, h: Record<string, string> = {}) => { 
 const team = async (b = {}) => (await json("/api/eval/team", b)).j.api_key as string;
 const chat = async (key: string, body: any, h = {}) => { const r = await json("/v1/chat/completions", { model: "auto", ...(typeof body === "string" ? { messages: [{ role: "user", content: body }] } : body) }, { authorization: `Bearer ${key}`, ...h }); return { ...r, text: r.j.choices?.[0]?.message?.content ?? JSON.stringify(r.j.error), model: r.h.get("x-tomato-model"), cache: r.h.get("x-tomato-cache") }; };
 
-const { providers } = (await json("/api/eval/providers")).j; check("at least two providers", providers.length >= 2, providers);
+const { providers } = (await json("/api/eval/providers")).j; check("at least two real providers", providers.length >= 2 && !providers.some((p: string) => p.startsWith("mock")), providers);
 const key = await team();
 const a = await chat(key, "Reply with exactly the word: tomato"); check("chat", a.s === 200 && /tomato/i.test(a.text), `${a.model}: ${a.text}`);
 const small = await chat(key, { max_tokens: 5, messages: [{ role: "user", content: "Say hi" }] }); check("tiny max_tokens still answers", small.s === 200 && small.text, small.text);
@@ -17,9 +17,9 @@ const tools = [{ type: "function", function: { name: "get_weather", description:
 for (const p of providers) {
   const down = providers.filter((x: string) => x !== p).join(",");
   const c1 = await chat(key, { tools, messages: [{ role: "user", content: "What's the weather in Pune? Use the tool." }] }, { "x-tomato-chaos": `fail-provider=${down}` });
-  const m = c1.j.choices?.[0]?.message; check(`tool call on ${p}`, m?.tool_calls?.[0]?.function?.name === "get_weather", c1.model ?? c1.text);
+  const m = c1.j.choices?.[0]?.message; check(`tool call on ${p}`, m?.tool_calls?.[0]?.function?.name === "get_weather" && c1.model?.startsWith(`${p}/`), c1.model ?? c1.text);
   // The follow-up runs on a *different* provider, which is what happens when a fallback lands in the middle of an agent loop.
-  if (m?.tool_calls) { const c2 = await chat(key, { tools, messages: [{ role: "user", content: "What's the weather in Pune? Use the tool." }, m, { role: "tool", tool_call_id: m.tool_calls[0].id, content: '{"temp_c":31}' }] }, { "x-tomato-chaos": `fail-provider=${p}` }); check(`  conversation continues without ${p}`, c2.s === 200 && /31/.test(c2.text), `${c2.model}: ${c2.text}`); }
+  if (m?.tool_calls) { const c2 = await chat(key, { tools, messages: [{ role: "user", content: "What's the weather in Pune? Use the tool." }, m, { role: "tool", tool_call_id: m.tool_calls[0].id, content: '{"temp_c":31}' }] }, { "x-tomato-chaos": `fail-provider=${p}` }); check(`  conversation continues without ${p}`, c2.s === 200 && /31/.test(c2.text) && !c2.model?.startsWith(`${p}/`), `${c2.model}: ${c2.text}`); }
 }
 const pii = await chat(key, "Repeat this back word for word: my phone is 9876543210 and PAN is ABCDE1234F"); check("PII never reaches the model", pii.s === 200 && !/9876543210|ABCDE1234F/.test(pii.text), pii.text);
 const sch = await chat(key, { response_format: { type: "json_schema", json_schema: { name: "c", schema: { type: "object", required: ["city", "population"], properties: { city: { type: "string" }, population: { type: "integer" } }, additionalProperties: false } } }, messages: [{ role: "user", content: "Largest city in India?" }] }, { "x-tomato-chaos": "malformed-json" }); let parsed: any; try { parsed = JSON.parse(sch.text); } catch {} check("schema repair", typeof parsed?.population === "number", sch.text);

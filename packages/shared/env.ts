@@ -19,7 +19,7 @@ export const env = {
   evalHooks: e.ENABLE_EVAL_HOOKS === "true",
   mockProviders: e.MOCK_PROVIDERS === "true",
   usdInr: Number(e.USD_INR ?? 90),
-  providerTimeoutMs: Number(e.PROVIDER_TIMEOUT_MS ?? 20000),
+  providerTimeoutMs: Number(e.PROVIDER_TIMEOUT_MS ?? 12000),
 };
 export function requireEnv(...names: (keyof typeof env)[]) {
   const missing = names.filter((n) => !env[n]);

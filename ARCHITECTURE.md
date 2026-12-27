@@ -50,11 +50,11 @@ On the free live host, all four run as separate processes in one container, and 
 
 ### Routing and fallback
 - Candidates are sorted by the policy. After the first choice comes the best model from each *other* provider, because an outage usually takes down all of one provider's models.
-- 5xx, timeouts and network errors get one retry with backoff and jitter, then the next model. A 429 moves on at once and rests that model for its `Retry-After`. A 400 is not retried on the same model.
+- 5xx and network errors get one retry with backoff and jitter, then the next model. A timeout moves on at once, because the user has already waited 12 seconds. A 429 moves on at once and rests that model for its `Retry-After`. A 400 is not retried on the same model.
 - **Streaming falls back only before the first useful chunk.** The gateway holds the response until then. After that, switching would join two different answers, so it sends an error event.
 
 ### Circuit breaker
-- One per model. Five failures in 30 seconds open it, and requests skip that model for 15 seconds. Then exactly one probe goes through: success closes the circuit, failure opens it again.
+- One per model. Five points in 60 seconds open it: an error is one point and a timeout is three. Requests then skip that model for 15 seconds, after which exactly one probe goes through. Success closes the circuit. Failure opens it again for twice as long, up to 2 minutes.
 - 429s don't count, because a full provider isn't a broken one.
 - Failures from `X-Tomato-Chaos` use a separate breaker for that team, so a test can't cut off real traffic.
 - State is in memory per gateway. Several gateways would each learn about an outage separately, which costs a few extra failed calls and saves a network trip on every request.

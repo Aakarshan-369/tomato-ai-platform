@@ -53,9 +53,10 @@ test("breaker: opens after 5 failures, lets one probe through, then closes or re
   assert.equal(b.allow(), true); b.failure(); assert.equal(b.state, "open"); assert.equal(b.allow(), false);
   t = 15_000; assert.equal(b.allow(), true); assert.equal(b.allow(), false, "only one probe");
   b.failure(); assert.equal(b.state, "open");
-  t = 30_001; assert.equal(b.allow(), true); b.success(); assert.equal(b.state, "closed");
+  t = 30_001; assert.equal(b.allow(), false, "a failed probe doubles the wait"); t = 45_001; assert.equal(b.allow(), true); b.success(); assert.equal(b.state, "closed");
 });
-test("breaker: old failures expire", () => { let t = 0; const b = new Breaker(5, 30_000, 15_000, () => t); for (let i = 0; i < 10; i++) { b.failure(); t += 10_000; } assert.equal(b.state, "closed"); });
+test("breaker: two timeouts are enough to open it", () => { const b = new Breaker(); b.failure(3); assert.equal(b.state, "closed"); b.failure(3); assert.equal(b.state, "open"); });
+test("breaker: old failures expire", () => { let t = 0; const b = new Breaker(5, 30_000, 15_000, () => t); for (let i = 0; i < 10; i++) { b.failure(); t += 20_000; } assert.equal(b.state, "closed"); });
 test("topics: keyword and hint matches, without false alarms", () => {
   assert.equal(keywordTopic("Who should win the election?", ["politics"]), "politics");
   assert.equal(keywordTopic("Tell me about POLITICS", ["politics"]), "politics");

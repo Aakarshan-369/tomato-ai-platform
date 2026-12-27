@@ -115,4 +115,5 @@ Problems found by running it, and how they were fixed:
 
 - **The cache matched "mock-a" with "mock-b".** It ignored the single letter "a" as filler. Labels must now match, and extra detail on one side is refused.
 - **"What's" broke a valid match.** The stray "s" counted as a real word. A stricter rule exposed it and a unit test now covers it.
+- **The circuit breaker never opened for a slow provider.** One Gemini model hung for 20 seconds per call during real testing, so it never reached five failures in 30 seconds and the agent took 40 seconds to answer. Timeouts now count triple, aren't retried, and are cut off at 12 seconds.
 - **Outage tests could be answered from the cache.** That proved nothing about fallback, so chaos requests now skip it.
