@@ -2,14 +2,14 @@
 
 One OpenAI-compatible endpoint for Tomato's 40 product teams. It picks a model, falls back when a provider fails, caches, removes personal data, enforces budgets and records a trace of every request. A refund agent runs on top of it as a real client.
 
-**Live:** LIVE_URL &nbsp;·&nbsp; **Admin:** LIVE_URL/admin &nbsp;·&nbsp; **Refund agent:** LIVE_URL/agent &nbsp;·&nbsp; **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
+**Live:** https://tomato-ai-platform-5fpo.onrender.com &nbsp;·&nbsp; **Admin:** https://tomato-ai-platform-5fpo.onrender.com/admin &nbsp;·&nbsp; **Refund agent:** https://tomato-ai-platform-5fpo.onrender.com/agent &nbsp;·&nbsp; **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 **Test login:** username `reviewer`, password `tomato-review-2026`
 
 ## Try it in a minute
 
 ```bash
-BASE=LIVE_URL
+BASE=https://tomato-ai-platform-5fpo.onrender.com
 KEY=$(curl -s -X POST $BASE/api/eval/team -H 'content-type: application/json' -d '{"rpm":60,"budget_inr":20,"blocked_topics":["politics"]}' | sed 's/.*"api_key":"\([^"]*\)".*/\1/')
 
 # Any OpenAI SDK works too: set base_url to $BASE/v1

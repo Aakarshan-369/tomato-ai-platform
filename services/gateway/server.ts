@@ -53,4 +53,6 @@ app.post("/v1/chat/completions", (req, reply) => chat(req, reply, redis));
 
 await app.listen({ port: env.gatewayPort, host: "0.0.0.0" });
 console.log(`gateway on :${env.gatewayPort} with models: ${models.map((m) => m.id).join(", ") || "none (set a provider key)"}`);
+// Render's free tier sleeps after 15 idle minutes and takes about a minute to wake. RENDER_EXTERNAL_URL is only set there.
+if (process.env.RENDER_EXTERNAL_URL) setInterval(() => fetch(`${process.env.RENDER_EXTERNAL_URL}/healthz`).catch(() => {}), 10 * 60_000).unref();
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, async () => { await app.close(); await drainTraces(); process.exit(0); });
