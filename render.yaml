@@ -1,0 +1,17 @@
+# Render Blueprint. One free web service; Postgres is on Neon because Render's free database expires after 30 days.
+services:
+  - type: web
+    name: tomato-ai-platform
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - { key: GROQ_API_KEY, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: MISTRAL_API_KEY, sync: false }
+      - { key: DATABASE_URL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: REVIEWER_PASSWORD, sync: false }
+      - { key: SESSION_SECRET, generateValue: true }
+      - { key: ENABLE_EVAL_HOOKS, value: "true" }

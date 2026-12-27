@@ -14,7 +14,7 @@ const normalise = (a: ArrayLike<number>) => {
 };
 export const cosine = (a: Float32Array, b: Float32Array) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 
-const STOP = new Set("a an the is are was were be been do does did how what whats which who when where why can could would should will i me my you your we us our it its this that these those to of in on at for from by with and or as please tell give explain want need know about get so just if there have has had any some".split(" "));
+const STOP = new Set("a an the is are was were be been do does did how what whats which who when where why can could would should will i me my you your we us our it its this that these those to of in on at for from by with and or as please tell give explain want need know about get so just if there have has had any some s t re ve ll m d kindly".split(" "));
 export const stem = (w: string) => w.length > 4 ? w.replace(/(ings?|ed|es|s|ly)$/, "") : w;
 export const contentWords = (s: string) => (s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter((w) => !STOP.has(w)).map(stem);
 

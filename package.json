@@ -15,8 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.unit.test.ts",
     "test:e2e": "node --test --test-concurrency=1 tests/*.e2e.test.ts",
-    "smoke": "node scripts/smoke.ts",
-    "load": "node scripts/load.ts"
+    "smoke": "node --env-file-if-exists=.env scripts/smoke.ts",
+    "load": "node --env-file-if-exists=.env scripts/load.ts"
   },
   "dependencies": {
     "ajv": "^8.21.0",
