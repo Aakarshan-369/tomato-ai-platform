@@ -38,7 +38,7 @@ export const TOOLS: Record<string, { description: string; parameters: object; ru
   list_orders: { description: "List this customer's recent orders.", parameters: { type: "object", properties: {} },
     run: async (_a, c) => ({ orders: await q(`SELECT id, restaurant, status, total_paise/100 AS total_inr, placed_at FROM orders WHERE customer_id = $1 ORDER BY placed_at DESC LIMIT 10`, [c.customerId]) }) },
   get_order: { description: "Get one order: items, prices, delivery times and any refund already made.", parameters: { type: "object", required: ["order_id"], properties: { order_id: { type: "string" } } },
-    run: async (a, c) => { const o = await load(a.order_id, c); return o ? { ...o, refund: (await one(`SELECT amount_paise, reason, created_at FROM refunds WHERE order_id = $1`, [o.id])) ?? null } : { error: "No such order for this customer" }; } },
+    run: async (a, c) => { const o = await load(a.order_id, c); return o ? { ...o, total_inr: o.total_paise / 100, minutes_late: o.actual_minutes == null ? null : Math.max(0, o.actual_minutes - o.promised_minutes), refund: (await one(`SELECT amount_paise, reason, created_at FROM refunds WHERE order_id = $1`, [o.id])) ?? null } : { error: "No such order for this customer" }; } },
   check_refund: { description: "Check what the refund policy allows. Always call this before issue_refund.", parameters: refundArgs,
     run: async (a, c) => { const r = await evaluate(a, c); return r ? { decision: r.decision, amount: rupees(r.amount_paise), why: r.why } : { error: "No such order for this customer" }; } },
   issue_refund: { description: "Issue the refund after the customer has confirmed. The amount is set by policy.", parameters: refundArgs,
