@@ -28,6 +28,7 @@ const gemini38 = Date.now() < Date.UTC(2027, 0, 1) ? { inUsd: 0.75, outUsd: 3.75
 export const models: Model[] = ([
   { id: "groq/gpt-oss-20b", provider: "groq", upstream: "openai/gpt-oss-20b", inUsd: 0.17, outUsd: 0.36, quality: 66, latencyMs: 450, reasoning: true },
   { id: "groq/gpt-oss-120b", provider: "groq", upstream: "openai/gpt-oss-120b", inUsd: 0.33, outUsd: 0.71, quality: 82, latencyMs: 650, reasoning: true },
+  { id: "groq/qwen3.8-27b", provider: "groq", upstream: "qwen/qwen3.8-27b", inUsd: 0.8, outUsd: 4, quality: 84, latencyMs: 700, reasoning: true },
   { id: "gemini/flash-lite-3.1", provider: "gemini", upstream: "gemini-3.1-flash-lite", inUsd: 0.25, outUsd: 1.5, quality: 72, latencyMs: 900 },
   { id: "gemini/flash-lite-3.5", provider: "gemini", upstream: "gemini-3.5-flash-lite", inUsd: 0.3, outUsd: 2.5, quality: 78, latencyMs: 950 },
   { id: "gemini/flash-3.8", provider: "gemini", upstream: "gemini-3.8-flash", ...gemini38, quality: 92, latencyMs: 1800, reasoning: true },
