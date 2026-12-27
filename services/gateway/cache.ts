@@ -41,6 +41,9 @@ const numbers = (s: string) => (s.replace(/[०-९]/g, (d) => String(d.charCode
 export function mismatch(a: string, b: string): string | null {
   if (numbers(a) !== numbers(b)) return "different_numbers";
   if (NEGATION.test(a) !== NEGATION.test(b)) return "different_negation";
+  // "plan A" / "plan B": single letters are usually labels, even though "a" also looks like a filler word.
+  const labels = (s: string) => (s.match(/(?<=\p{L}{2,}[\s-])\p{L}(?=\s*(?:$|[?.,!]))|\b[B-HJ-Z]\b|\b[b-hj-z]\b/gu) ?? []).map((x) => x.toLowerCase()).filter((x) => x !== "s" && x !== "t").sort().join("|");
+  if (labels(a) !== labels(b)) return "different_labels";
   const x = new Set(contentWords(a)), y = new Set(contentWords(b));
   const onlyX = [...x].filter((w) => !y.has(w)), onlyY = [...y].filter((w) => !x.has(w));
   for (const [p, r] of OPPOSITES) if ((onlyX.includes(p) && onlyY.includes(r)) || (onlyX.includes(r) && onlyY.includes(p))) return "opposite_meaning";
@@ -50,6 +53,8 @@ export function mismatch(a: string, b: string): string | null {
   if (absent(a, y) || absent(b, x)) return "different_names";
   // Exactly one word swapped for another ("capital of france" / "capital of spain") usually changes the question.
   if (onlyX.length === 1 && onlyY.length === 1 && !SAME.some((s) => s.includes(onlyX[0]) && s.includes(onlyY[0]))) return "one_word_swapped";
+  // Extra detail on one side ("... on the Android app") narrows the question, so the general answer may not fit.
+  if (onlyX.length + onlyY.length > 1 && (!onlyX.length || !onlyY.length)) return "extra_detail";
   return null;
 }
 

@@ -1,0 +1,31 @@
+# Each service in its own container. Run: cp .env.example .env, add provider keys, docker compose up --build
+x-app: &app
+  build: .
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgres://tomato:tomato@postgres:5432/tomato
+    REDIS_URL: redis://redis:6379
+    CONTROL_URL: http://control-plane:8081
+    AGENT_URL: http://agent:8082
+    GATEWAY_URL: http://gateway:8080
+    MOCK_URL: http://mock:8090
+  depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+  restart: unless-stopped
+services:
+  gateway: { <<: *app, command: [node, services/gateway/server.ts], ports: ["8080:8080"] }
+  control-plane: { <<: *app, command: [node, services/control-plane/server.ts] }
+  worker: { <<: *app, command: [node, services/worker/main.ts] }
+  agent: { <<: *app, command: [node, services/agent/server.ts] }
+  mock: { <<: *app, command: [node, services/mock-provider/server.ts], profiles: [test], ports: ["127.0.0.1:8090:8090"] }
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: tomato, POSTGRES_PASSWORD: tomato, POSTGRES_DB: tomato }
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: { test: [CMD, pg_isready, -U, tomato], interval: 2s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes", --maxmemory, 256mb, --maxmemory-policy, volatile-lru]
+    ports: ["127.0.0.1:6380:6379"]
+    healthcheck: { test: [CMD, redis-cli, ping], interval: 2s, retries: 20 }
+volumes: { pg: {} }

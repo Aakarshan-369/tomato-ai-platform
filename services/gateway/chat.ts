@@ -82,11 +82,11 @@ export async function chat(req: FastifyRequest, reply: FastifyReply, redis: Redi
     }
 
     // 4. Semantic cache.
-    const noCache = header(req, "x-tomato-cache") === "bypass" || !!plan.abVariant;
+    const noCache = header(req, "x-tomato-cache") === "bypass" || !!plan.abVariant || chaos.failProviders.size > 0 || chaos.malformedJson;   // a failure test must exercise the providers
     look = await span("cache", () => lookup(redis, team, clean, piiFound, noCache));
     const headers = (m?: string): Record<string, string> => ({
       "x-request-id": id, "x-tomato-cache": look.status, "x-tomato-route": plan!.route, "x-tomato-policy": plan!.policy,
-      ...(m ? { "x-tomato-model": m, "x-tomato-provider": m.split("/")[0] } : {}), "x-tomato-attempts": String(attempts.length),
+      ...(m ? { "x-tomato-model": m, "x-tomato-provider": look.entry ? "cache" : m.split("/")[0] } : {}), "x-tomato-attempts": String(attempts.length),
       "x-tomato-fallback": String(attempts.length > 1 && attempts.some((a) => a.model !== m)),
       ...(look.similarity ? { "x-tomato-cache-similarity": look.similarity.toFixed(4) } : {}),
       ...(ticket?.remaining != null ? { "x-ratelimit-limit-requests": String(team.rpm), "x-ratelimit-remaining-requests": String(ticket.remaining) } : {}),
